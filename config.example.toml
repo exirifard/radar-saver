@@ -1,0 +1,32 @@
+# Radar Saver configuration
+# Lives at ~/.config/radar-saver/config.toml. Every key is optional; the values
+# below are the defaults. Display and location changes apply the next time the
+# saver starts. After changing [saver] settings run:
+#     systemctl --user restart radar-saver
+
+[location]
+name = ""            # label on the scope; blank = name of the nearest Weather Canada site
+lat = 45.4215        # centre of the scope (decimal degrees, north positive)
+lon = -75.6972       # (east positive, so Canada is negative)
+
+[radar]
+range_km = 250       # radius of the scope, 20-2000
+precip = "auto"      # "rain", "snow", or "auto" (snow when it is 0 C or colder)
+refresh_minutes = 3  # how often to look for a new scan (they come every 6 minutes)
+
+[display]
+sweep_seconds = 6.0  # one rotation of the beam
+fps = 60             # 0 = every monitor refresh; 30 halves the CPU use
+phosphor = "green"   # "green", "amber", "blue" or "white"
+persistence = 3.0    # afterglow half-life in seconds
+floor = 0.34         # how bright echoes stay once the glow has faded, 0-1
+show_map = true      # coastlines, lakes, rivers, borders
+show_cities = true
+show_panels = true   # clock / observation / contact panels on wide screens
+monitor = -1         # which monitor gets the scope (-1 = first); others go black
+
+[saver]
+idle_minutes = 5           # start after this long without keyboard or mouse input
+max_minutes = 0            # stop after this long (0 = keep going until input)
+lock_when_done = false     # lock the session when max_minutes is reached
+respect_inhibitors = true  # stay away while a video or call is keeping the screen awake
