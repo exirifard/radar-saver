@@ -23,6 +23,8 @@ floor = 0.34         # how bright echoes stay once the glow has faded, 0-1
 show_map = true      # coastlines, lakes, rivers, borders
 show_cities = true
 show_panels = true   # clock / observation / contact panels on wide screens
+drift_px = 12        # the picture wanders this many pixels each way over several
+                     # minutes so nothing stays lit in one spot (0 = keep it still)
 monitor = -1         # which monitor gets the scope (-1 = first); others go black
 
 [saver]

@@ -102,6 +102,25 @@ def _texture(surface):
                                  surface.get_stride())
 
 
+DRIFT_PERIODS = (431.0, 677.0)   # seconds for one trip there and back, x and y
+
+
+def drift_offset(amp, t):
+    """Where the picture sits at time t: whole pixels within +/- amp each way.
+
+    Each axis moves back and forth at a steady rate, so every position gets
+    the same share of the time, and the two periods differ so the path
+    covers the whole square rather than retracing one line. Driven by the
+    wall clock, so the saver does not begin at the same spot every time."""
+    if amp <= 0:
+        return 0, 0
+    out = []
+    for period, phase in zip(DRIFT_PERIODS, (0.0, 0.25)):
+        p = (t / period + phase) % 1.0
+        out.append(round(amp * (4.0 * abs(p - 0.5) - 1.0)))
+    return out[0], out[1]
+
+
 class ScopeWidget(Gtk.Widget):
     """Draws the scope every frame; the side panels are cached textures."""
 
@@ -118,6 +137,8 @@ class ScopeWidget(Gtk.Widget):
         self._due = 0.0
         self._angle = 0.0
         self._layout = None      # (width, height, scale)
+        self._drift = 0          # how far the picture may wander, device pixels
+        self._offset = (0, 0)    # where it is now
         # Cached render nodes. GTK only repaints where the node tree changed,
         # and a node object that is reused counts as unchanged.
         self._left = self._right = None
@@ -165,7 +186,10 @@ class ScopeWidget(Gtk.Widget):
         native = self.get_native()
         renderer = native.get_renderer() if native else None
         self._cairo_nodes = renderer is None or "Cairo" in type(renderer).__name__
-        if self.scope.resize(round(min(w, h) * s)):
+        side = round(min(w, h) * s)
+        # The scope gives up a margin so it can wander without being cut off.
+        self._drift = min(self.cfg["display"]["drift_px"], side // 50)
+        if self.scope.resize(side - 2 * self._drift):
             self.feed.rebuild()
         self._left_key = self._right_key = None
         self._key = self._delta = None
@@ -196,7 +220,8 @@ class ScopeWidget(Gtk.Widget):
         cr.set_source_rgb(0, 0, 0)
         cr.paint()
         ok = self.scope.draw_panel(cr, pw, ph, rows, self.scope.S / 1440.0)
-        return self._node(surf, x, 0) if ok else None
+        dx, dy = self._offset
+        return self._node(surf, x + dx, dy) if ok else None
 
     def _refresh_panels(self):
         w, h, s = self._layout
@@ -225,7 +250,8 @@ class ScopeWidget(Gtk.Widget):
         scope = self.scope
         side = scope.S
         lw, lh, ls = self._layout
-        ox, oy = int((lw * ls - side) / 2), int((lh * ls - side) / 2)
+        ox = int((lw * ls - side) / 2) + self._offset[0]
+        oy = int((lh * ls - side) / 2) + self._offset[1]
         labels = not self._panels
         state = (scope.serial, self._panels, int(time.time()) if labels else 0)
         if faded or self._key is None or state != self._key_state:
@@ -264,6 +290,11 @@ class ScopeWidget(Gtk.Widget):
         self._angle = self.scope.angle_at(now - self._t0)
         faded = self.scope.advance(self._angle, now - self._last)
         self._last = now
+        offset = drift_offset(self._drift, time.time())
+        if offset != self._offset:           # a one-pixel step every few seconds
+            self._offset = offset
+            self._left_key = self._right_key = None
+            self._key = None
         self._refresh_panels()
         self._refresh_scope(faded)
         self.queue_draw()
@@ -280,6 +311,7 @@ class ScopeWidget(Gtk.Widget):
                           f"tick {st[1] / st[0] * 1000:.2f} ms  "
                           f"draw {st[2] / st[0] * 1000:.2f} ms  "
                           f"scope {self.scope.S}px  panels {self._panels}  "
+                          f"drift {self._offset[0]:+d},{self._offset[1]:+d}  "
                           f"link {self.scope.link_state()[0]}", flush=True)
                 else:
                     self._cpu0 = time.process_time()

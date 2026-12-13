@@ -29,6 +29,7 @@ DEFAULTS = {
         "show_map": True,
         "show_cities": True,
         "show_panels": True,
+        "drift_px": 12,          # slow wander of the whole picture, +/- pixels (0 = off)
         "monitor": -1,           # -1 = first monitor, otherwise monitor index
     },
     "saver": {
@@ -77,6 +78,7 @@ def load(path=None):
     cfg["radar"]["range_km"] = max(20, min(2000, cfg["radar"]["range_km"]))
     cfg["display"]["sweep_seconds"] = max(1.0, cfg["display"]["sweep_seconds"])
     cfg["display"]["floor"] = max(0.0, min(1.0, cfg["display"]["floor"]))
+    cfg["display"]["drift_px"] = max(0, min(64, cfg["display"]["drift_px"]))
     if cfg["display"]["phosphor"] not in PHOSPHORS:
         cfg["display"]["phosphor"] = "green"
     if cfg["radar"]["precip"] not in ("auto", "rain", "snow"):

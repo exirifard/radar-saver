@@ -76,6 +76,11 @@ settings run `systemctl --user restart radar-saver`.
   stays away while the session is locked or while something such as a video
   call is holding an idle inhibitor. While the saver is up it keeps the screen
   from blanking.
+- **Screen care**: the whole picture wanders up to 12 pixels each way, one
+  pixel every few seconds, so the rings and lettering never sit on the same
+  pixels for long. Each axis takes about seven and eleven minutes for a round
+  trip. Set `drift_px` under `[display]` to change the distance, or to 0 to
+  keep the picture still.
 
 On other desktops, run `radar-saver --saver` from that desktop's own idle hook
 (for example `swayidle timeout 300 'radar-saver --saver'`).
