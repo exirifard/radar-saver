@@ -97,3 +97,9 @@ On other desktops, run `radar-saver --saver` from that desktop's own idle hook
 
 Radar and observation data: Environment and Climate Change Canada.
 Map data: Natural Earth (public domain).
+
+## License
+
+The code is released under the [MIT License](LICENSE). The radar and
+observation data it downloads remain subject to Environment and Climate Change
+Canada's own terms of use.
